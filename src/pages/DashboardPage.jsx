@@ -71,7 +71,6 @@ export function DashboardPage() {
 
   return (
     <div className="space-y-6">
-      {/* Editorial Page Header matching template screenshot */}
       <PageHeader
         eyebrow="Tuesday 1 December"
         title={isEmployeeView && activeEmp ? `Today for ${activeEmp.name.split(" ")[0]}` : "Today at Pikonik"}

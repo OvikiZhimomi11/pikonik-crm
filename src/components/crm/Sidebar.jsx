@@ -8,9 +8,9 @@ import {
   LayoutDashboard,
   MapPin,
   MessageSquare,
+  PanelLeftClose,
   Settings,
   Users,
-  X,
 } from "lucide-react";
 import { useCRM } from "@/context/CRMContext";
 import { Avatar } from "@/components/crm/SharedUI";
@@ -29,7 +29,7 @@ const NAV_ITEMS = [
   { id: "settings", label: "Settings", icon: Settings },
 ];
 
-export function Sidebar({ mobileOpen, onCloseMobile }) {
+export function Sidebar({ collapsed = false, mobileOpen, onCloseMobile }) {
   const {
     state,
     isPortal,
@@ -57,37 +57,59 @@ export function Sidebar({ mobileOpen, onCloseMobile }) {
     onCloseMobile?.();
   };
 
-  const sidebarBody = (
+  const sidebarBody = (isCollapsed = false) => (
     <div className="flex h-full flex-col bg-card">
-      {/* Brand header matching template screenshot */}
-      <div className="flex items-start justify-between px-6 pb-5 pt-6">
+      <div
+        className={cn(
+          "flex items-start justify-between pb-5 pt-6",
+          isCollapsed ? "justify-center px-3" : "px-6",
+        )}
+      >
         <button
           type="button"
           onClick={() => handleNavClick("dashboard")}
-          className="text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded"
+          aria-label={isCollapsed ? "Pikonik dashboard" : undefined}
+          title={isCollapsed ? "Pikonik dashboard" : undefined}
+          className={cn(
+            "rounded text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary",
+            isCollapsed && "inline-flex h-9 w-9 items-center justify-center",
+          )}
         >
-          <span className="flex items-center gap-2 font-display text-2xl font-medium leading-none tracking-tight text-foreground">
+          <span
+            className={cn(
+              "flex items-center gap-2 font-display text-2xl font-medium leading-none tracking-tight text-foreground",
+              isCollapsed && "justify-center",
+            )}
+          >
             <span className="inline-block h-2.5 w-2.5 rounded-full bg-brand-gold" aria-hidden="true" />
-            Pikonik
+          <span className={cn(isCollapsed && "sr-only")}>Pikonik CRM</span>
           </span>
-          <span className="mt-1.5 block text-[10px] font-bold uppercase tracking-[0.18em] text-brand-bronze">
-            Client CRM
+          <span
+            className={cn(
+              "mt-1.5 block text-[10px] font-bold uppercase tracking-[0.18em] text-brand-bronze",
+              isCollapsed && "sr-only",
+            )}
+          >
           </span>
         </button>
-        {onCloseMobile ? (
+        {onCloseMobile && !isCollapsed ? (
           <button
             type="button"
             onClick={onCloseMobile}
             aria-label="Close navigation"
-            className="inline-flex h-8 w-8 items-center justify-center rounded-md text-muted-foreground hover:bg-secondary lg:hidden"
+            title="Close sidebar"
+            className="inline-flex h-8 w-8 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary lg:hidden"
           >
-            <X className="h-4 w-4" />
+            <PanelLeftClose className="h-4 w-4" aria-hidden="true" />
           </button>
         ) : null}
       </div>
 
       {/* Primary navigation */}
-      <nav className="flex-1 overflow-y-auto px-3 space-y-1" aria-label="Main navigation">
+      <nav
+        className={cn("flex-1 space-y-1 overflow-y-auto", isCollapsed ? "px-2" : "px-3")}
+        aria-label="Main navigation"
+      >
         {NAV_ITEMS.map((item) => {
           const Icon = item.icon;
           const active = activeNav === item.id && state.role !== "customer";
@@ -102,24 +124,32 @@ export function Sidebar({ mobileOpen, onCloseMobile }) {
               key={item.id}
               type="button"
               onClick={() => handleNavClick(item.id)}
+              aria-label={isCollapsed ? item.label : undefined}
+              title={isCollapsed ? item.label : undefined}
               className={cn(
-                "flex w-full items-center justify-between gap-3 rounded-lg px-3 py-2.5 text-left text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary",
+                "flex w-full items-center rounded-lg py-2.5 text-left text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary",
+                isCollapsed ? "justify-center px-2" : "justify-between gap-3 px-3",
                 active
                   ? "bg-secondary text-foreground"
                   : "text-muted-foreground hover:bg-secondary/60 hover:text-foreground",
               )}
             >
-              <span className="flex min-w-0 items-center gap-3">
+              <span className={cn("flex min-w-0 items-center gap-3", isCollapsed && "gap-0")}>
                 <Icon
                   className={cn(
                     "h-4 w-4 shrink-0",
                     active ? "text-brand-bronze" : "text-muted-foreground/80",
                   )}
                 />
-                <span className="truncate">{item.label}</span>
+                <span className={cn("truncate", isCollapsed && "sr-only")}>{item.label}</span>
               </span>
               {count !== null && count > 0 ? (
-                <span className="text-xs font-medium text-muted-foreground tabular-nums shrink-0">
+                <span
+                  className={cn(
+                    "shrink-0 text-xs font-medium tabular-nums text-muted-foreground",
+                    isCollapsed && "sr-only",
+                  )}
+                >
                   {count}
                 </span>
               ) : null}
@@ -129,15 +159,18 @@ export function Sidebar({ mobileOpen, onCloseMobile }) {
       </nav>
 
       {/* Bottom zone: Client Portal link & internal role switcher */}
-      <div className="space-y-3 border-t border-border p-3">
+      <div className={cn("space-y-3 border-t border-border", isCollapsed ? "p-2" : "p-3")}>
         <button
           type="button"
           onClick={() => {
             openClientPortal();
             onCloseMobile?.();
           }}
+          aria-label={isCollapsed ? "Client portal" : undefined}
+          title={isCollapsed ? "Client portal" : undefined}
           className={cn(
-            "flex w-full items-center gap-3 rounded-lg px-3 py-2 text-left text-sm font-medium transition-colors",
+            "flex w-full items-center rounded-lg py-2 text-left text-sm font-medium transition-colors",
+            isCollapsed ? "justify-center px-2" : "gap-3 px-3",
             isPortal
               ? "bg-secondary text-foreground"
               : "text-muted-foreground hover:bg-secondary/60 hover:text-foreground",
@@ -149,11 +182,11 @@ export function Sidebar({ mobileOpen, onCloseMobile }) {
               isPortal ? "text-brand-bronze" : "",
             )}
           />
-          <span className="truncate">Client portal</span>
+          <span className={cn("truncate", isCollapsed && "sr-only")}>Client portal</span>
         </button>
 
         {/* Compact internal role switcher */}
-        <div className="px-1">
+        <div className={cn("px-1", isCollapsed && "hidden")}>
           <div className="grid grid-cols-2 gap-1 rounded-lg bg-secondary p-0.5">
             {[
               { id: "admin", label: "Admin" },
@@ -196,9 +229,15 @@ export function Sidebar({ mobileOpen, onCloseMobile }) {
           ) : null}
         </div>
 
-        <div className="flex items-center gap-2.5 rounded-lg bg-secondary/50 px-2.5 py-2">
+        <div
+          className={cn(
+            "flex items-center rounded-lg bg-secondary/50 py-2",
+            isCollapsed ? "justify-center px-2" : "gap-2.5 px-2.5",
+          )}
+          title={isCollapsed ? activeEmployee.name : undefined}
+        >
           <Avatar src={activeEmployee.avatar} name={activeEmployee.name} size="sm" />
-          <div className="min-w-0 flex-1">
+          <div className={cn("min-w-0 flex-1", isCollapsed && "sr-only")}>
             <p className="truncate text-xs font-medium text-foreground">
               {activeEmployee.name}
             </p>
@@ -213,8 +252,13 @@ export function Sidebar({ mobileOpen, onCloseMobile }) {
 
   return (
     <>
-      <aside className="fixed inset-y-0 left-0 z-30 hidden w-60 border-r border-border bg-card lg:block">
-        {sidebarBody}
+      <aside
+        className={cn(
+          "fixed inset-y-0 left-0 z-30 hidden border-r border-border bg-card transition-[width] duration-200 motion-reduce:transition-none lg:block",
+          collapsed ? "w-[4.5rem]" : "w-60",
+        )}
+      >
+        {sidebarBody(collapsed)}
       </aside>
       {mobileOpen ? (
         <div className="fixed inset-0 z-50 flex lg:hidden">
@@ -224,7 +268,7 @@ export function Sidebar({ mobileOpen, onCloseMobile }) {
             aria-hidden="true"
           />
           <aside className="relative z-10 h-full w-72 border-r border-border bg-card shadow-xl">
-            {sidebarBody}
+            {sidebarBody(false)}
           </aside>
         </div>
       ) : null}
