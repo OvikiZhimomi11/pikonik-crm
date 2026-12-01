@@ -47,15 +47,27 @@ function loadInitialState() {
             avatar: m.avatar !== undefined ? m.avatar : (avatarMap.get(m.id) || null),
           }))
         : TEAM_MEMBERS;
+    const normalizedRole =
+      parsed.role === "employee" ? "employee" : "admin";
     return {
       ...DEFAULT_STATE,
       ...parsed,
+      role: normalizedRole,
       team: loadedTeam,
       settings: { ...DEFAULT_STATE.settings, ...(parsed.settings || {}) },
     };
   } catch {
     return DEFAULT_STATE;
   }
+}
+
+function isPortalUrl() {
+  if (typeof window === "undefined") return false;
+  return (
+    window.location.pathname === "/portal" ||
+    window.location.pathname.startsWith("/portal/") ||
+    window.location.hash === "#/portal"
+  );
 }
 
 function nowTimeString() {
@@ -71,6 +83,7 @@ const CRMContext = createContext(null);
 
 export function CRMProvider({ children }) {
   const [state, setState] = useState(loadInitialState);
+  const [isPortal, setIsPortal] = useState(isPortalUrl);
   const [activeNav, setActiveNav] = useState("dashboard");
   const [activeModal, setActiveModal] = useState(null); // null | "add-client" | "create-grievance" | "schedule-session" | "create-task"
   const [modalPreset, setModalPreset] = useState(null);
@@ -83,6 +96,23 @@ export function CRMProvider({ children }) {
       // Ignore storage quota errors in prototype
     }
   }, [state]);
+
+  useEffect(() => {
+    const handlePopState = () => {
+      setIsPortal(isPortalUrl());
+    };
+    const handleStorage = (event) => {
+      if (event.key === STORAGE_KEY) {
+        setState(loadInitialState());
+      }
+    };
+    window.addEventListener("popstate", handlePopState);
+    window.addEventListener("storage", handleStorage);
+    return () => {
+      window.removeEventListener("popstate", handlePopState);
+      window.removeEventListener("storage", handleStorage);
+    };
+  }, []);
 
   const notify = useCallback((message, tone = "info") => {
     const id = `toast-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
@@ -106,14 +136,32 @@ export function CRMProvider({ children }) {
     setModalPreset(null);
   }, []);
 
-  const setRole = useCallback((role) => {
-    setState((prev) => ({ ...prev, role }));
-    if (role === "customer") {
-      setActiveNav("portal");
-    } else if (activeNav === "portal") {
-      setActiveNav("dashboard");
+  const openClientPortal = useCallback(() => {
+    if (typeof window !== "undefined" && !isPortalUrl()) {
+      window.history.pushState({}, "", "/portal");
     }
-  }, [activeNav]);
+    setIsPortal(true);
+  }, []);
+
+  const setRole = useCallback(
+    (role) => {
+      if (role === "customer") {
+        openClientPortal();
+        return;
+      }
+      setState((prev) => ({ ...prev, role }));
+      if (isPortal) {
+        if (typeof window !== "undefined" && isPortalUrl()) {
+          window.history.pushState({}, "", "/");
+        }
+        setIsPortal(false);
+      }
+      if (activeNav === "portal") {
+        setActiveNav("dashboard");
+      }
+    },
+    [activeNav, isPortal, openClientPortal],
+  );
 
   const setActiveEmployeeId = useCallback((employeeId) => {
     setState((prev) => ({ ...prev, activeEmployeeId: employeeId }));
@@ -213,8 +261,11 @@ export function CRMProvider({ children }) {
   // --- Grievances ---
   const createGrievance = useCallback(
     (payload) => {
-      const num = 1049 + state.grievances.length;
-      const id = `GRV-${num}`;
+      const maxNum = state.grievances.reduce((max, g) => {
+        const match = String(g.id || "").match(/GRV-(\d+)/);
+        return match ? Math.max(max, Number(match[1])) : max;
+      }, 1048);
+      const id = `GRV-${maxNum + 1}`;
       const matchedClient = state.clients.find(
         (c) =>
           c.id === payload.clientId ||
@@ -237,7 +288,9 @@ export function CRMProvider({ children }) {
         preferredAssistance: payload.preferredAssistance || "Remote / Chat",
         triageDecision: "Pending Review",
         assignedEmployeeId: payload.assignedEmployeeId || "",
-        loggedBy: payload.loggedBy?.trim() || (payload.source === "customer" ? "Customer Portal" : currentActorName),
+        loggedBy:
+          payload.loggedBy?.trim() ||
+          (payload.source === "customer" ? "Client Portal" : currentActorName),
         analyst: payload.analyst?.trim() || "",
         engineer: payload.engineer?.trim() || "",
         dateResolved: payload.dateResolved?.trim() || "",
@@ -260,10 +313,12 @@ export function CRMProvider({ children }) {
           id,
         ),
       }));
-      notify(`Grievance ${id} submitted`, "success");
+      if (payload.source !== "customer") {
+        notify(`Grievance ${id} submitted`, "success");
+      }
       return newGrievance;
     },
-    [state.grievances.length, state.clients, currentActorName, notify],
+    [state.grievances, state.clients, currentActorName, notify],
   );
 
   const updateGrievance = useCallback(
@@ -412,7 +467,9 @@ export function CRMProvider({ children }) {
           ),
         };
       });
-      notify(`Session ${id} ${payload.source === "customer" ? "requested" : "scheduled"}`, "success");
+      if (payload.source !== "customer") {
+        notify(`Session ${id} scheduled`, "success");
+      }
       return newApt;
     },
     [state.appointments.length, state.clients, currentActorName, notify],
@@ -666,6 +723,8 @@ export function CRMProvider({ children }) {
 
   const value = {
     state,
+    isPortal,
+    openClientPortal,
     activeNav,
     setActiveNav,
     activeModal,

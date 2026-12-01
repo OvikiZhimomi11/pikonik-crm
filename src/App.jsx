@@ -1,3 +1,4 @@
+import { useEffect } from "react";
 import { X } from "lucide-react";
 import { CRMProvider, useCRM } from "@/context/CRMContext";
 import { MainLayout } from "@/components/crm/MainLayout";
@@ -44,12 +45,19 @@ function ToastStack() {
 }
 
 function CRMShell() {
-  const { state, activeNav } = useCRM();
+  const { isPortal, activeNav } = useCRM();
+
+  useEffect(() => {
+    document.title = isPortal
+      ? "Pikonik — Client Support & Onboarding Portal"
+      : "Pikonik — Client CRM";
+  }, [isPortal]);
+
+  if (isPortal) {
+    return <CustomerPortalPage />;
+  }
 
   const renderPage = () => {
-    if (state.role === "customer" || activeNav === "portal") {
-      return <CustomerPortalPage />;
-    }
     switch (activeNav) {
       case "dashboard":
         return <DashboardPage />;

@@ -113,3 +113,44 @@
 .tabular-nums {
   font-variant-numeric: tabular-nums;
 }
+
+@keyframes portal-success-enter {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes portal-check-pop {
+  0% {
+    opacity: 0;
+    transform: scale(0.82);
+  }
+  70% {
+    opacity: 1;
+    transform: scale(1.04);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.animate-portal-enter {
+  animation: portal-success-enter 260ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.animate-portal-check {
+  animation: portal-check-pop 340ms cubic-bezier(0.16, 1, 0.3, 1) 60ms both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-portal-enter,
+  .animate-portal-check {
+    animation: none;
+  }
+}

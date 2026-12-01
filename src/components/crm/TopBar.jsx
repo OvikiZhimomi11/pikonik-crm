@@ -1,15 +1,11 @@
 import { Menu } from "lucide-react";
 import { useCRM } from "@/context/CRMContext";
 import { NAV_LABELS } from "@/data/sampleData";
-import { Button } from "@/components/ui/button";
 
 export function TopBar({ onOpenMobile }) {
-  const { state, activeNav, setRole } = useCRM();
+  const { activeNav } = useCRM();
 
-  const currentSection =
-    state.role === "customer" || activeNav === "portal"
-      ? "Customer Request Portal"
-      : NAV_LABELS[activeNav] || "Today / Dashboard";
+  const currentSection = NAV_LABELS[activeNav] || "Today / Dashboard";
 
   return (
     <header className="sticky top-0 z-20 flex h-14 items-center justify-between gap-4 border-b border-border bg-background px-4 lg:h-12 lg:px-10">
@@ -36,19 +32,6 @@ export function TopBar({ onOpenMobile }) {
           <span className="truncate font-medium text-foreground">{currentSection}</span>
         </nav>
       </div>
-
-      {state.role === "customer" ? (
-        <div className="flex items-center gap-2 shrink-0">
-          <Button
-            size="sm"
-            variant="outline"
-            onClick={() => setRole("admin")}
-            className="rounded-full whitespace-nowrap"
-          >
-            Return to CRM
-          </Button>
-        </div>
-      ) : null}
     </header>
   );
 }

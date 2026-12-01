@@ -32,6 +32,8 @@ const NAV_ITEMS = [
 export function Sidebar({ mobileOpen, onCloseMobile }) {
   const {
     state,
+    isPortal,
+    openClientPortal,
     activeNav,
     setActiveNav,
     setRole,
@@ -51,9 +53,6 @@ export function Sidebar({ mobileOpen, onCloseMobile }) {
       : state.team.find((m) => m.id === state.activeEmployeeId) || state.team[1];
 
   const handleNavClick = (id) => {
-    if (state.role === "customer" && id !== "portal") {
-      setRole("admin");
-    }
     setActiveNav(id);
     onCloseMobile?.();
   };
@@ -129,18 +128,17 @@ export function Sidebar({ mobileOpen, onCloseMobile }) {
         })}
       </nav>
 
-      {/* Bottom zone: Customer Portal & Role Switcher */}
+      {/* Bottom zone: Client Portal link & internal role switcher */}
       <div className="space-y-3 border-t border-border p-3">
         <button
           type="button"
           onClick={() => {
-            setRole("customer");
-            setActiveNav("portal");
+            openClientPortal();
             onCloseMobile?.();
           }}
           className={cn(
             "flex w-full items-center gap-3 rounded-lg px-3 py-2 text-left text-sm font-medium transition-colors",
-            state.role === "customer" || activeNav === "portal"
+            isPortal
               ? "bg-secondary text-foreground"
               : "text-muted-foreground hover:bg-secondary/60 hover:text-foreground",
           )}
@@ -148,19 +146,18 @@ export function Sidebar({ mobileOpen, onCloseMobile }) {
           <ExternalLink
             className={cn(
               "h-4 w-4 shrink-0",
-              state.role === "customer" || activeNav === "portal" ? "text-brand-bronze" : "",
+              isPortal ? "text-brand-bronze" : "",
             )}
           />
-          <span className="truncate">Request portal</span>
+          <span className="truncate">Client portal</span>
         </button>
 
-        {/* Compact role switcher */}
+        {/* Compact internal role switcher */}
         <div className="px-1">
-          <div className="grid grid-cols-3 gap-1 rounded-lg bg-secondary p-0.5">
+          <div className="grid grid-cols-2 gap-1 rounded-lg bg-secondary p-0.5">
             {[
               { id: "admin", label: "Admin" },
               { id: "employee", label: "Team" },
-              { id: "customer", label: "Client" },
             ].map((item) => (
               <button
                 key={item.id}
@@ -199,19 +196,17 @@ export function Sidebar({ mobileOpen, onCloseMobile }) {
           ) : null}
         </div>
 
-        {state.role !== "customer" ? (
-          <div className="flex items-center gap-2.5 rounded-lg bg-secondary/50 px-2.5 py-2">
-            <Avatar src={activeEmployee.avatar} name={activeEmployee.name} size="sm" />
-            <div className="min-w-0 flex-1">
-              <p className="truncate text-xs font-medium text-foreground">
-                {activeEmployee.name}
-              </p>
-              <p className="truncate text-[11px] text-muted-foreground">
-                {state.role === "admin" ? "Owner / Admin" : activeEmployee.role}
-              </p>
-            </div>
+        <div className="flex items-center gap-2.5 rounded-lg bg-secondary/50 px-2.5 py-2">
+          <Avatar src={activeEmployee.avatar} name={activeEmployee.name} size="sm" />
+          <div className="min-w-0 flex-1">
+            <p className="truncate text-xs font-medium text-foreground">
+              {activeEmployee.name}
+            </p>
+            <p className="truncate text-[11px] text-muted-foreground">
+              {state.role === "admin" ? "Owner / Admin" : activeEmployee.role}
+            </p>
           </div>
-        ) : null}
+        </div>
       </div>
     </div>
   );
