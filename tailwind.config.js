@@ -49,6 +49,31 @@ export default {
           DEFAULT: "hsl(var(--destructive))",
           foreground: "hsl(var(--destructive-foreground))"
         },
+        brand: {
+          gold: "hsl(var(--brand-gold))",
+          bronze: "hsl(var(--brand-bronze))",
+          "secondary-container": "hsl(var(--brand-secondary-container))",
+          "on-secondary-container": "hsl(var(--brand-on-secondary-container))"
+        },
+        success: {
+          DEFAULT: "hsl(var(--success))",
+          container: "hsl(var(--success-container))",
+          "on-container": "hsl(var(--on-success-container))"
+        },
+        warning: {
+          DEFAULT: "hsl(var(--warning))",
+          container: "hsl(var(--warning-container))",
+          "on-container": "hsl(var(--on-warning-container))"
+        },
+        info: {
+          DEFAULT: "hsl(var(--info))",
+          container: "hsl(var(--info-container))",
+          "on-container": "hsl(var(--on-info-container))"
+        },
+        "error-container": {
+          DEFAULT: "hsl(var(--error-container))",
+          "on-container": "hsl(var(--on-error-container))"
+        },
         border: "hsl(var(--border))",
         input: "hsl(var(--input))",
         ring: "hsl(var(--ring))",
@@ -65,7 +90,7 @@ export default {
           primary: "hsl(var(--sidebar-primary))",
           "primary-foreground": "hsl(var(--sidebar-primary-foreground))",
           accent: "hsl(var(--sidebar-accent))",
-          "accent-foreground": "hsl(var(--sidebar-accent-foreground)",
+          "accent-foreground": "hsl(var(--sidebar-accent-foreground))",
           border: "hsl(var(--sidebar-border))",
           ring: "hsl(var(--sidebar-ring))"
         }

@@ -1,0 +1,50 @@
+Topic,Issue,Observation,Status,Logged by,Analyst,Engineer,Date logged ,Date resolved,Remarks for developer
+Bambooshoot,Hanging a bit,Issue must be their device. Working fine now,Resolved,Longmoi,Longmoi,-,01/07/2025,05/07/2025,
+Yimi cafe,Dashboard Total doesnt tally with bill total.,Discount is not getting factored into total forumula,Resolved,Yan,Longmoi,Lung,03/07/2025,,Issue resolved
+Ohanki,1.Unable to login from tab and anrdroid phone    ,Reinstalled the app ,Resolved,Longmoi,Longmoi,,05/07/2025,,
+"Nagaland Coffee
+",Need categories & total discount,,Resolved,Yan,Longmoi,Saurabh,25/06/2025,,
+Yimi Cafe,Total Discount request,,Resolved,Aira,,,,,
+Garrison Hills Cafe,Unable to log in on ios device,"sent invitation link, changed user/company settings",Resolved,Aira,,,24/07/2025,,
+,Add time stamp on transactions,,Resolved,Aira,,,30/07/2025,,
+The Horizon,Needs total discount,,Resolved,Aira,,,15/07/2025,,
+Dcafe,Red Error while updating inventory,Relogged- updated,Resolved,Aira,,,"01/07/2025
+11/07/2025
+24/07/2025",,
+king chilli ,"When user add more items in the same bill after selecting edit the customers details vanish, creating issue on tracking the order/bill from different tables simultaneously",They want an option to insert table for each bill.,Resolved,Longmoi,,,28/07/2025,,
+Boba,Printer issue,"Printer may need to be replaced
+{(Installed other 3rd Party App, Switched to former device (ipad)}",Resolved,Yan,Aira ,,30/07/25,,
+Nagaland Coffee Kohima,"Unable to send link to new user/Add Manager
+ (RED) error)","Relogged_ updated_ Checked device and App's latest version. 
+Verified sender and receiver's mail_ ",Resolved,Aira,,,26/07/2025,,
+Darjeeling Tea House,"Unable to send link to new user/ Add Manager
+ (RED) error)","Relogged_ updated_ Checked device and App's latest version. 
+Verified sender and receiver's mail_ ",Resolved,Aira,Longmoi,,31/07/2025,,
+Yimi Cafe Dimapur,Inventory Duplication issue,"On adding sale of old item, item is duplicated in inventory",Resolved,Yan,Longmoi,Saurabh,02/08/2025,,
+Secret Garden,Printer Connectivity issue through PC,"app is good and running_
+printer may not be compatible with device_
+alternate connection suggested",Resolved,Aira,,,04/08/2025,,
+General/Multiple users,Selected date for previous days' orders not reflecting on reciept and transaction,,Resolved,Aira,,,13/08/2025,,
+Teamate Boba,,"tried different devices and connection. 
+Webapp- updated
+reoccurs often ",Resolved,Aira,,,01/10/2025,,
+,multiple Red Error appearing while trying to load the transaction page. ,,Resolved,,,,,,
+Cafe Leisurely ,To display Top Sales by numbers of items sold too and not only by amount ,,Resolved,Aira,,,10/10/25,,
+GENERAL,Inventory edit feature on existing items not processed,,Resolved,Aira,,,12/10/2025,,
+Hungry Baby India,Could you please add an option to save receipts as images instead of only being able to share them directly? It would be really helpful to keep a copy of the receipt saved on the phone for record purposes.,,Resolved,Aira ,,,23/11/2025,,
+Teamate Boba ,Unable to choose a different date to enter Expense,"Likely a device issue- updated to latest version, checked all credentials are filled right, re-installed app",Resolved,Aira ,,,02/11/2025,,
+Psalms restaurant,IOS receipt printing ,,Resolved,Longmoi,,,04/11/25,,
+General,Multi selection delete option for inventory ,,Resolved,Longmoi,,,07/11/25,,
+Plasms restaurant ,iPad printing not working (*iphone is working),,Resolved,Longmoi,,,,,
+,,,,,,,,,
+FIFA,Have a summary page to show before billing,,Resolved,Yan,,Lungdsuo Mozhui,04/06/2026,,
+PIKONIK,Have serial wise Receipt numbers or else allow user to edit receipt number,,Resolved,Yan,,Lungdsuo Mozhui,04/06/2026,,
+Placeholder,"⁠Add placeholder in list view fields, inventory fields. In add inventory also we need to use placeholder in the quantity instead of 0",,Pending,Yan,,saurabh.saxena094@gmail.com,,,
+Discount type UI,Change the selection of discount type from tab to other best practice.,,Pending,Yan,,saurabh.saxena094@gmail.com,,,
+Local optimisation,Read/Write data locally for optimising performance,,Pending,Yan,,Lungdsuo Mozhui,,,
+Barcode Generator,Inventory - Add Item - Generate Barcode & QR Code > connect to printer Sticker size for print 50 × 25 mm,,Pending,Yan,,Lungdsuo Mozhui,,,
+Inventory Summary,Show total items and current stock value in top of inventory,,Pending,Yan,,saurabh.saxena094@gmail.com,,,
+Edit table number in Order,In the Edit Order screen - Like Drop down to select and change table,,Pending,Yan,,Lungdsuo Mozhui,,,
+Collapse the cards in Active orders,"Make order cards collapsible so that scrolling through 20+ orders becomes easier
+Also need to increase table number font size",,Pending,Yan,,Lungdsuo Mozhui,,,
+Auto Scroll,Selecting the Add income/take order should auto scroll to the top where table selection shows first,,Pending,Yan,,Lungdsuo Mozhui,,,
