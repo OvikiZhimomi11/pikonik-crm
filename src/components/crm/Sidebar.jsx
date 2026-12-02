@@ -81,7 +81,7 @@ export function Sidebar({ collapsed = false, mobileOpen, onCloseMobile }) {
               isCollapsed && "justify-center",
             )}
           >
-            <span className="inline-block h-2.5 w-2.5 rounded-full bg-brand-gold" aria-hidden="true" />
+            <span className="src-assets/images/Pikonik-logo.svg" alt="Pikonik" />
           <span className={cn(isCollapsed && "sr-only")}>Pikonik</span>
           </span>
           <span
@@ -105,7 +105,6 @@ export function Sidebar({ collapsed = false, mobileOpen, onCloseMobile }) {
         ) : null}
       </div>
 
-      {/* Primary navigation */}
       <nav
         className={cn("flex-1 space-y-1 overflow-y-auto", isCollapsed ? "px-2" : "px-3")}
         aria-label="Main navigation"
