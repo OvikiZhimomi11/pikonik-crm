@@ -81,7 +81,7 @@ export function Sidebar({ collapsed = false, mobileOpen, onCloseMobile }) {
               isCollapsed && "justify-center",
             )}
           >
-            <span className="src-assets/images/Pikonik-logo.svg" alt="Pikonik" />
+            <span className="inline-block h-2.5 w-2.5 rounded-full bg-brand-gold" aria-hidden="true" />
           <span className={cn(isCollapsed && "sr-only")}>Pikonik</span>
           </span>
           <span
