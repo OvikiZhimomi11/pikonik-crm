@@ -82,7 +82,7 @@ export function Sidebar({ collapsed = false, mobileOpen, onCloseMobile }) {
             )}
           >
             <span className="inline-block h-2.5 w-2.5 rounded-full bg-brand-gold" aria-hidden="true" />
-          <span className={cn(isCollapsed && "sr-only")}>Pikonik CRM</span>
+          <span className={cn(isCollapsed && "sr-only")}>Pikonik</span>
           </span>
           <span
             className={cn(
