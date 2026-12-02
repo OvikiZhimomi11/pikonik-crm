@@ -10,7 +10,6 @@ import {
   Users,
 } from "lucide-react";
 import { useCRM } from "@/context/CRMContext";
-import { TODAY_ISO } from "@/data/sampleData";
 import {
   Avatar,
   KpiCard,
@@ -23,7 +22,7 @@ import { GrievanceDetailDrawer, SessionDetailDrawer } from "@/components/crm/Det
 import { Button } from "@/components/ui/button";
 
 export function DashboardPage() {
-  const { state, setActiveNav, openModal, updateTask, getEmployee } = useCRM();
+  const { state, setActiveNav, openModal, updateTask, getEmployee, todayISO, currentDateLabel } = useCRM();
   const [selectedGrievanceId, setSelectedGrievanceId] = useState(null);
   const [selectedSessionId, setSelectedSessionId] = useState(null);
 
@@ -37,7 +36,7 @@ export function DashboardPage() {
     (a) => a.status === "Requested" || a.status === "Under Review",
   );
   const upcomingAppointments = state.appointments.filter(
-    (a) => a.date >= TODAY_ISO && a.status !== "Cancelled" && a.status !== "Completed",
+    (a) => a.date >= todayISO && a.status !== "Cancelled" && a.status !== "Completed",
   );
   const pendingOnboarding = state.onboarding.filter(
     (o) => o.status !== "Completed" && o.status !== "Cancelled",
@@ -47,7 +46,7 @@ export function DashboardPage() {
   ).length;
 
   const todaySessions = state.appointments
-    .filter((a) => a.date === TODAY_ISO && a.status !== "Cancelled")
+    .filter((a) => a.date === todayISO && a.status !== "Cancelled")
     .filter((a) => !isEmployeeView || a.assignedEmployeeId === state.activeEmployeeId)
     .slice()
     .sort((a, b) => a.time.localeCompare(b.time));
@@ -72,7 +71,7 @@ export function DashboardPage() {
   return (
     <div className="space-y-6">
       <PageHeader
-        eyebrow="Tuesday 1 December"
+        eyebrow={currentDateLabel}
         title={isEmployeeView && activeEmp ? `Today for ${activeEmp.name.split(" ")[0]}` : "Today at Pikonik"}
         subtitle={`${todaySessions.length} sessions scheduled${
           nextUp ? ` · next at ${nextUp.time}` : ""

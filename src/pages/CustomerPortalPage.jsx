@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { ArrowLeft, Check, CheckCircle2 } from "lucide-react";
 import { useCRM } from "@/context/CRMContext";
 import {
@@ -6,7 +6,6 @@ import {
   ONSITE_PURPOSES,
   ONLINE_PURPOSES,
   PRIORITY_LEVELS,
-  TODAY_ISO,
 } from "@/data/sampleData";
 import { SegmentedTabs } from "@/components/crm/SharedUI";
 import { Button } from "@/components/ui/button";
@@ -15,7 +14,7 @@ const inputClass =
   "w-full rounded-md border border-border bg-card px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground focus:border-brand-gold focus:outline-none focus:ring-1 focus:ring-brand-gold";
 
 export function CustomerPortalPage() {
-  const { createGrievance, createAppointment } = useCRM();
+  const { createGrievance, createAppointment, todayISO } = useCRM();
   const [tab, setTab] = useState("grievance"); // "grievance" | "onboarding"
   const [submittedReceipt, setSubmittedReceipt] = useState(null);
 
@@ -40,10 +39,20 @@ export function CustomerPortalPage() {
     assistanceType: "Online",
     sessionCategory: "Onboarding",
     purpose: ONLINE_PURPOSES[0],
-    date: TODAY_ISO,
+    date: todayISO,
     time: "11:00",
     notes: "",
   });
+  const previousTodayRef = useRef(todayISO);
+
+  useEffect(() => {
+    setAptForm((currentForm) =>
+      currentForm.date === previousTodayRef.current
+        ? { ...currentForm, date: todayISO }
+        : currentForm,
+    );
+    previousTodayRef.current = todayISO;
+  }, [todayISO]);
 
   const handleSubmitGrievance = (e) => {
     e.preventDefault();
@@ -94,7 +103,7 @@ export function CustomerPortalPage() {
       assistanceType: "Online",
       sessionCategory: "Onboarding",
       purpose: ONLINE_PURPOSES[0],
-      date: TODAY_ISO,
+      date: todayISO,
       time: "11:00",
       notes: "",
     });

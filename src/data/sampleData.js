@@ -4,7 +4,9 @@ import avatarRohan from "@/assets/images/avatar_rohan_1796116304237.jpg";
 import avatarAnanya from "@/assets/images/avatar_ananya_1796116304855.jpg";
 import avatarVikram from "@/assets/images/avatar_vikram_1796116305062.jpg";
 
-export const TODAY_ISO = "2026-12-01";
+// Reference date used only by the seeded demo records. Live application dates
+// are calculated in CRMContext from the workspace time zone.
+const DEMO_REFERENCE_DATE = "2026-12-01";
 
 export const NAV_LABELS = {
   dashboard: "Today / Dashboard",
@@ -1551,7 +1553,7 @@ export const INITIAL_APPOINTMENTS = [
     assistanceType: "Online",
     sessionCategory: "Onboarding",
     purpose: "Billing & Inventory Training",
-    date: TODAY_ISO,
+    date: DEMO_REFERENCE_DATE,
     time: "10:30",
     durationMins: 45,
     assignedEmployeeId: "emp-1",
@@ -1569,7 +1571,7 @@ export const INITIAL_APPOINTMENTS = [
     assistanceType: "Online",
     sessionCategory: "Follow-up",
     purpose: "Follow-up Consultation",
-    date: TODAY_ISO,
+    date: DEMO_REFERENCE_DATE,
     time: "14:00",
     durationMins: 30,
     assignedEmployeeId: "emp-2",
@@ -1625,7 +1627,7 @@ export const INITIAL_ONBOARDING = [
     address: "Dimapur, Nagaland",
     assistanceType: "Online",
     purpose: "Billing & Inventory Training",
-    preferredDate: TODAY_ISO,
+    preferredDate: DEMO_REFERENCE_DATE,
     preferredTime: "10:30",
     assignedEmployeeId: "emp-1",
     status: "Confirmed",
@@ -1671,7 +1673,7 @@ export const INITIAL_TASKS = [
     grievanceId: "GRV-1033",
     assignedEmployeeId: "emp-4",
     priority: "High",
-    dueDate: TODAY_ISO,
+    dueDate: DEMO_REFERENCE_DATE,
     status: "In Progress",
     notes: "Logged by Yan · Assigned to Lungdsuo Mozhui.",
   },
@@ -1682,7 +1684,7 @@ export const INITIAL_TASKS = [
     grievanceId: "GRV-1032",
     assignedEmployeeId: "emp-4",
     priority: "High",
-    dueDate: TODAY_ISO,
+    dueDate: DEMO_REFERENCE_DATE,
     status: "Todo",
     notes: "Inventory > Add Item > connect to printer (50 × 25 mm sticker size).",
   },
@@ -1693,7 +1695,7 @@ export const INITIAL_TASKS = [
     grievanceId: "GRV-1035",
     assignedEmployeeId: "emp-5",
     priority: "Medium",
-    dueDate: TODAY_ISO,
+    dueDate: DEMO_REFERENCE_DATE,
     status: "Todo",
     notes: "Assigned to saurabh.saxena094@gmail.com.",
   },

@@ -8,8 +8,15 @@ import {
   INITIAL_ONBOARDING,
   INITIAL_TASKS,
   TEAM_MEMBERS,
-  TODAY_ISO,
 } from "@/data/sampleData";
+import {
+  formatActivityTimestamp,
+  formatDate,
+  getCurrentTime,
+  getCurrentTimeShort,
+  getTimeZone,
+  getTodayISO,
+} from "@/lib/dateTime";
 
 const STORAGE_KEY = "pikonik_crm_data_v3";
 
@@ -70,13 +77,9 @@ function isPortalUrl() {
   );
 }
 
-function nowTimeString() {
+function nowStamp(timeZone) {
   const now = new Date();
-  return `${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`;
-}
-
-function nowStamp() {
-  return `${TODAY_ISO} ${nowTimeString()}`;
+  return `${getTodayISO(now, timeZone)} ${getCurrentTimeShort(now, timeZone)}`;
 }
 
 const CRMContext = createContext(null);
@@ -88,6 +91,16 @@ export function CRMProvider({ children }) {
   const [activeModal, setActiveModal] = useState(null); // null | "add-client" | "create-grievance" | "schedule-session" | "create-task"
   const [modalPreset, setModalPreset] = useState(null);
   const [toasts, setToasts] = useState([]);
+  const [now, setNow] = useState(() => new Date());
+  const timeZone = getTimeZone(state.settings.timezone);
+  const todayISO = getTodayISO(now, timeZone);
+  const currentTime = getCurrentTime(now, timeZone);
+  const currentDateLabel = formatDate(now, timeZone);
+
+  useEffect(() => {
+    const intervalId = window.setInterval(() => setNow(new Date()), 1000);
+    return () => window.clearInterval(intervalId);
+  }, []);
 
   useEffect(() => {
     try {
@@ -177,17 +190,20 @@ export function CRMProvider({ children }) {
     return emp ? emp.name : "Team Member";
   }, [state.role, state.activeEmployeeId, state.team]);
 
-  const pushActivity = (prev, actor, action, targetType, targetId) => [
-    {
-      id: `act-${Date.now()}-${Math.random().toString(36).slice(2, 5)}`,
-      timestamp: `Today, ${nowTimeString()}`,
-      actor,
-      action,
-      targetType,
-      targetId,
-    },
-    ...prev.activities.slice(0, 29),
-  ];
+  const pushActivity = (prev, actor, action, targetType, targetId) => {
+    const activityTimeZone = getTimeZone(prev.settings?.timezone);
+    return [
+      {
+        id: `act-${Date.now()}-${Math.random().toString(36).slice(2, 5)}`,
+        timestamp: formatActivityTimestamp(new Date(), activityTimeZone),
+        actor,
+        action,
+        targetType,
+        targetId,
+      },
+      ...prev.activities.slice(0, 29),
+    ];
+  };
 
   // --- Clients ---
   const addClient = useCallback(
@@ -202,7 +218,7 @@ export function CRMProvider({ children }) {
         category: payload.category,
         location: payload.location.trim(),
         plan: payload.plan,
-        onboardingDate: payload.onboardingDate || TODAY_ISO,
+        onboardingDate: payload.onboardingDate || todayISO,
         assignedEmployeeId: payload.assignedEmployeeId || "emp-4",
         status: payload.status || "Onboarding",
         outlets: Number(payload.outlets) || 1,
@@ -223,7 +239,7 @@ export function CRMProvider({ children }) {
       notify(`Added ${newClient.businessName} to clients`, "success");
       return newClient;
     },
-    [currentActorName, notify],
+    [currentActorName, notify, todayISO],
   );
 
   const updateClient = useCallback(
@@ -244,7 +260,7 @@ export function CRMProvider({ children }) {
       const note = {
         id: `cn-${Date.now()}`,
         authorId,
-        createdAt: nowStamp(),
+        createdAt: nowStamp(timeZone),
         text: text.trim(),
       };
       setState((prev) => ({
@@ -255,7 +271,7 @@ export function CRMProvider({ children }) {
       }));
       notify("Internal note saved", "success");
     },
-    [state.role, state.activeEmployeeId, notify],
+    [state.role, state.activeEmployeeId, notify, timeZone],
   );
 
   // --- Grievances ---
@@ -296,8 +312,8 @@ export function CRMProvider({ children }) {
         dateResolved: payload.dateResolved?.trim() || "",
         developerRemarks: payload.developerRemarks?.trim() || "",
         attachmentName: payload.attachmentName || null,
-        createdAt: nowStamp(),
-        updatedAt: nowStamp(),
+        createdAt: nowStamp(timeZone),
+        updatedAt: nowStamp(timeZone),
         resolutionSummary: "",
         linkedAppointmentId: null,
         notes: [],
@@ -318,7 +334,7 @@ export function CRMProvider({ children }) {
       }
       return newGrievance;
     },
-    [state.grievances, state.clients, currentActorName, notify],
+    [state.grievances, state.clients, currentActorName, notify, timeZone],
   );
 
   const updateGrievance = useCallback(
@@ -326,7 +342,7 @@ export function CRMProvider({ children }) {
       setState((prev) => {
         const target = prev.grievances.find((g) => g.id === grievanceId);
         const nextGrievances = prev.grievances.map((g) =>
-          g.id === grievanceId ? { ...g, ...updates, updatedAt: nowStamp() } : g,
+          g.id === grievanceId ? { ...g, ...updates, updatedAt: nowStamp(timeZone) } : g,
         );
         let desc = `updated ${grievanceId}`;
         if (updates.status && target && updates.status !== target.status) {
@@ -342,7 +358,7 @@ export function CRMProvider({ children }) {
       });
       notify("Grievance updated", "success");
     },
-    [currentActorName, notify],
+    [currentActorName, notify, timeZone],
   );
 
   const addGrievanceNote = useCallback(
@@ -352,20 +368,20 @@ export function CRMProvider({ children }) {
       const note = {
         id: `gn-${Date.now()}`,
         authorId,
-        createdAt: nowStamp(),
+        createdAt: nowStamp(timeZone),
         text: text.trim(),
       };
       setState((prev) => ({
         ...prev,
         grievances: prev.grievances.map((g) =>
           g.id === grievanceId
-            ? { ...g, notes: [...(g.notes || []), note], updatedAt: nowStamp() }
+            ? { ...g, notes: [...(g.notes || []), note], updatedAt: nowStamp(timeZone) }
             : g,
         ),
       }));
       notify("Note added to grievance", "success");
     },
-    [state.role, state.activeEmployeeId, notify],
+    [state.role, state.activeEmployeeId, notify, timeZone],
   );
 
   // --- Appointments & Sessions ---
@@ -413,7 +429,7 @@ export function CRMProvider({ children }) {
                         ? "Physical Visit Required"
                         : "Online Call Recommended",
                     status: g.status === "New" ? "Assigned" : g.status,
-                    updatedAt: nowStamp(),
+                    updatedAt: nowStamp(timeZone),
                   }
                 : g,
             )
@@ -472,7 +488,7 @@ export function CRMProvider({ children }) {
       }
       return newApt;
     },
-    [state.appointments.length, state.clients, currentActorName, notify],
+    [state.appointments.length, state.clients, currentActorName, notify, timeZone],
   );
 
   const updateAppointment = useCallback(
@@ -552,7 +568,7 @@ export function CRMProvider({ children }) {
         grievanceId: payload.grievanceId || null,
         assignedEmployeeId: payload.assignedEmployeeId || "emp-2",
         priority: payload.priority || "Medium",
-        dueDate: payload.dueDate || TODAY_ISO,
+        dueDate: payload.dueDate || todayISO,
         status: "Todo",
         notes: payload.notes?.trim() || "",
       };
@@ -570,7 +586,7 @@ export function CRMProvider({ children }) {
       notify("Task assigned", "success");
       return newTask;
     },
-    [state.tasks.length, currentActorName, notify],
+    [state.tasks.length, currentActorName, notify, todayISO],
   );
 
   const updateTask = useCallback(
@@ -723,6 +739,10 @@ export function CRMProvider({ children }) {
 
   const value = {
     state,
+    timeZone,
+    todayISO,
+    currentTime,
+    currentDateLabel,
     isPortal,
     openClientPortal,
     activeNav,

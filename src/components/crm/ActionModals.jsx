@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Camera, Upload } from "lucide-react";
 import { useCRM } from "@/context/CRMContext";
 import {
@@ -12,7 +12,6 @@ import {
   SUBSCRIPTION_PLANS,
   TEAM_AVAILABILITY_STATUSES,
   TEAM_ROLE_SUGGESTIONS,
-  TODAY_ISO,
 } from "@/data/sampleData";
 import { Avatar, ModalDialog } from "@/components/crm/SharedUI";
 import { Button } from "@/components/ui/button";
@@ -23,7 +22,7 @@ const inputClass =
 const labelClass = "block text-xs font-medium text-foreground mb-1";
 
 function AddClientModal() {
-  const { state, activeModal, closeModal, addClient } = useCRM();
+  const { state, activeModal, closeModal, addClient, todayISO } = useCRM();
   const [form, setForm] = useState({
     businessName: "",
     ownerName: "",
@@ -32,11 +31,21 @@ function AddClientModal() {
     category: BUSINESS_CATEGORIES[0],
     location: "",
     plan: SUBSCRIPTION_PLANS[1],
-    onboardingDate: TODAY_ISO,
+    onboardingDate: todayISO,
     assignedEmployeeId: state.team[3]?.id || "emp-4",
     status: CLIENT_STATUSES[1],
     outlets: 1,
   });
+  const previousTodayRef = useRef(todayISO);
+
+  useEffect(() => {
+    setForm((currentForm) =>
+      currentForm.onboardingDate === previousTodayRef.current
+        ? { ...currentForm, onboardingDate: todayISO }
+        : currentForm,
+    );
+    previousTodayRef.current = todayISO;
+  }, [todayISO]);
 
   if (activeModal !== "add-client") return null;
 
@@ -404,7 +413,7 @@ function CreateGrievanceForm() {
 }
 
 function ScheduleSessionForm() {
-  const { state, modalPreset, closeModal, createAppointment } = useCRM();
+  const { state, modalPreset, closeModal, createAppointment, todayISO } = useCRM();
   const presetClient = modalPreset?.clientId
     ? state.clients.find((c) => c.id === modalPreset.clientId)
     : null;
@@ -418,7 +427,7 @@ function ScheduleSessionForm() {
     assistanceType: defaultType,
     sessionCategory: modalPreset?.sessionCategory || "Onboarding",
     purpose: defaultType === "Physical" ? ONSITE_PURPOSES[0] : ONLINE_PURPOSES[0],
-    date: modalPreset?.date || TODAY_ISO,
+    date: modalPreset?.date || todayISO,
     time: "15:00",
     durationMins: defaultType === "Physical" ? 60 : 45,
     assignedEmployeeId: defaultType === "Physical" ? "emp-3" : "emp-4",
@@ -641,15 +650,25 @@ function ScheduleSessionForm() {
 }
 
 function CreateTaskModal() {
-  const { state, activeModal, closeModal, createTask } = useCRM();
+  const { state, activeModal, closeModal, createTask, todayISO } = useCRM();
   const [form, setForm] = useState({
     title: "",
     clientId: "",
     assignedEmployeeId: "emp-2",
     priority: "Medium",
-    dueDate: TODAY_ISO,
+    dueDate: todayISO,
     notes: "",
   });
+  const previousTodayRef = useRef(todayISO);
+
+  useEffect(() => {
+    setForm((currentForm) =>
+      currentForm.dueDate === previousTodayRef.current
+        ? { ...currentForm, dueDate: todayISO }
+        : currentForm,
+    );
+    previousTodayRef.current = todayISO;
+  }, [todayISO]);
 
   if (activeModal !== "create-task") return null;
 

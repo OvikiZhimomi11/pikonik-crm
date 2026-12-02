@@ -3,7 +3,7 @@ import { useCRM } from "@/context/CRMContext";
 import { NAV_LABELS } from "@/data/sampleData";
 
 export function TopBar({ onOpenMobile, onToggleSidebar, sidebarCollapsed }) {
-  const { activeNav } = useCRM();
+  const { activeNav, currentDateLabel, currentTime, timeZone } = useCRM();
 
   const currentSection = NAV_LABELS[activeNav] || "Today / Dashboard";
   const sidebarToggleLabel = sidebarCollapsed ? "Expand sidebar" : "Collapse sidebar";
@@ -46,6 +46,10 @@ export function TopBar({ onOpenMobile, onToggleSidebar, sidebarCollapsed }) {
           </span>
           <span className="truncate font-medium text-foreground">{currentSection}</span>
         </nav>
+      </div>
+      <div className="hidden text-right sm:block" aria-label={`Current time in ${timeZone}`}>
+        <p className="text-[11px] font-medium text-foreground tabular-nums">{currentTime}</p>
+        <p className="text-[10px] text-muted-foreground">{currentDateLabel} · {timeZone}</p>
       </div>
     </header>
   );

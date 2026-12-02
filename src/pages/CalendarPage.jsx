@@ -1,7 +1,6 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { CalendarDays, ChevronLeft, ChevronRight, MapPin, Plus, Video } from "lucide-react";
 import { useCRM } from "@/context/CRMContext";
-import { TODAY_ISO } from "@/data/sampleData";
 import {
   Avatar,
   ModeIndicator,
@@ -43,12 +42,20 @@ function getWeekDates(anchorIso) {
 }
 
 export function CalendarPage() {
-  const { state, openModal, getEmployee } = useCRM();
+  const { state, openModal, getEmployee, todayISO } = useCRM();
   const [viewMode, setViewMode] = useState("week"); // "month" | "week" | "day"
-  const [selectedDate, setSelectedDate] = useState(TODAY_ISO);
+  const [selectedDate, setSelectedDate] = useState(todayISO);
+  const previousTodayRef = useRef(todayISO);
   const [typeFilter, setTypeFilter] = useState("All"); // "All" | "Online" | "Physical"
   const [categoryFilter, setCategoryFilter] = useState("All");
   const [selectedSessionId, setSelectedSessionId] = useState(null);
+
+  useEffect(() => {
+    setSelectedDate((currentDate) =>
+      currentDate === previousTodayRef.current ? todayISO : currentDate,
+    );
+    previousTodayRef.current = todayISO;
+  }, [todayISO]);
 
   const [year, monthIndex] = useMemo(() => {
     const [y, m] = selectedDate.split("-").map(Number);
@@ -123,7 +130,7 @@ export function CalendarPage() {
             </button>
             <button
               type="button"
-              onClick={() => setSelectedDate(TODAY_ISO)}
+              onClick={() => setSelectedDate(todayISO)}
               className="rounded-md border border-border px-2.5 py-1.5 text-xs font-medium text-foreground hover:bg-secondary"
             >
               Today
@@ -194,7 +201,7 @@ export function CalendarPage() {
                 return <div key={`empty-${idx}`} className="min-h-[104px] bg-secondary/20" />;
               }
               const items = filteredAppointments.filter((a) => a.date === iso);
-              const isToday = iso === TODAY_ISO;
+              const isToday = iso === todayISO;
               const isSelected = iso === selectedDate;
               return (
                 <div
@@ -264,7 +271,7 @@ export function CalendarPage() {
               weekday: "short",
               timeZone: "UTC",
             });
-            const isToday = iso === TODAY_ISO;
+            const isToday = iso === todayISO;
             return (
               <div
                 key={iso}
